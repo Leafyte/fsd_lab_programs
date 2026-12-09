@@ -31,11 +31,14 @@ app.get('/', (req, res) => res.send('Authentication API'));
 
 app.listen(3000, () => console.log('Server running on port 3000'));
 
+// ===http://localhost:3000/register===
+// ===http://localhost:3000/login===
+
 /*
 node app.js
 Wait for “Connected to MongoDB”.
 
-1) Register – POST http://localhost:3000/auth/register
+1) Register – POST http://localhost:3000/register
 
 {
  "username": "rohith",
@@ -43,7 +46,7 @@ Wait for “Connected to MongoDB”.
 }
 Expected response: User registered successfully.
 
-2) Login with the correct password – POST http://localhost:3000/auth/login
+2) Login with the correct password – POST http://localhost:3000/login
 
 {
  "username": "rohith",
