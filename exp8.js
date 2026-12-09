@@ -1,55 +1,35 @@
-const express = require("express");
-const mongoose = require("mongoose");
-const bcrypt = require("bcryptjs");
+const express = require('express');
+const mongoose = require('mongoose');
+const bcrypt = require('bcryptjs');
 
 const app = express();
 app.use(express.json());
 
-// Connect MongoDB
-mongoose.connect("mongodb://127.0.0.1:27017/authDB");
+mongoose.connect('mongodb://127.0.0.1:27017/authDB');
 
-// User Schema and Model
-const User = mongoose.model("User", new mongoose.Schema({
-  username: { type: String, required: true, unique: true },
-  passwordHash: { type: String, required: true }
+const User = mongoose.model('User', new mongoose.Schema({
+  username: String,
+  password: String
 }));
 
-// Register
-app.post("/auth/register", async (req, res) => {
-  try {
-    const { username, password } = req.body;
-
-    if (await User.findOne({ username }))
-      return res.status(409).json({ message: "User exists" });
-
-    const passwordHash = await bcrypt.hash(password, 10);
-    await User.create({ username, passwordHash });
-
-    res.status(201).json({ message: "Registered successfully" });
-
-  } catch (err) {
-    res.status(500).json({ message: "Registration failed" });
-  }
+app.post('/register', async (req, res) => {
+  const hash = await bcrypt.hash(req.body.password, 10);
+  await User.create({ username: req.body.username, password: hash });
+  res.send('Registration successful');
 });
 
-// Login
-app.post("/auth/login", async (req, res) => {
-  try {
-    const { username, password } = req.body;
-    const user = await User.findOne({ username });
+app.post('/login', async (req, res) => {
+  const user = await User.findOne({ username: req.body.username });
 
-    if (!user || !(await bcrypt.compare(password, user.passwordHash)))
-      return res.status(401).json({ message: "Invalid credentials" });
-
-    res.status(200).json({ message: "Login successful" });
-
-  } catch (err) {
-    res.status(500).json({ message: "Login failed" });
-  }
+  if (user && await bcrypt.compare(req.body.password, user.password))
+    res.send('Login successful');
+  else
+    res.status(401).send('Invalid username or password');
 });
 
-// Start Server
-app.listen(3000, () => console.log("Server running on port 3000"));
+app.get('/', (req, res) => res.send('Authentication API'));
+
+app.listen(3000, () => console.log('Server running on port 3000'));
 
 /*
 node app.js
