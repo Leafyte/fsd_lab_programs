@@ -30,9 +30,7 @@ const strategy = {
 passport.use(strategy);
 
 // Login Route
-app.post("/login", passport.authenticate("local", {
-  session: false
-}), (req, res) => {
+app.post("/login", passport.authenticate("local", {session: false}), (req, res) => {
   res.status(200).send("Login Successful! Welcome Student.");
 });
 
